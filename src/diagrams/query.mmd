@@ -1,11 +1,14 @@
 flowchart TB
-  subgraph B[기존 검색]
-    BO[주문 후보] --> BE[주문마다 관련 테이블 조건 반복 확인]
-    BE --> BC[목록·count]
+  S["주문 검색 요청"]
+  subgraph Old["기존 · 주문별 반복 조회"]
+    direction TB
+    A["주문 전체 스캔"] --> B["주문마다 반복해서<br/>연관 조건 검사"]
+    B --> C["목록과 건수 조회"]
   end
-  subgraph A[개선 검색]
-    AT[관련 테이블 검색] --> AI[별도 UNION으로 주문 ID 선별]
-    AI --> AF[ID 조건을 공통 필터에 전달]
-    AF --> AC[목록·count에서 ID 재사용]
+  subgraph New["개선 · 주문 ID 먼저 선별"]
+    direction TB
+    D["관련 테이블별 검색"] --> E["UNION으로 주문 ID 통합"]
+    E --> F["목록과 건수에<br/>같은 ID 필터 적용"]
   end
-  B --> A
+  S --> Old & New
+  style New fill:#eef7f2,stroke:#79a78e

@@ -1,0 +1,20 @@
+{
+	"name": "MOIT",
+	"category": "SIDE PROJECT · SWYP 16기",
+	"tagline": "홈서버 배포와 장소 추천",
+	"description": "각자의 출발지와 취향을 입력하면 다 같이 갈 만한 장소를 추천받고 투표로 정하는 서비스입니다.",
+	"role": "백엔드 개발 · 인프라 구축",
+	"period": "2026.11 — 현재",
+	"stack": ["TypeScript", "NestJS", "PostgreSQL", "Prisma", "GitHub Actions", "Argo CD", "k3s"],
+	"focus": "배포 자동화 · DB 변경 검증 · 장소 추천 최적화",
+	"scope": "재직 중인 회사에서 쓰는 배포 환경을 작은 규모로 직접 구성해 보고 싶었습니다. MOIT에서는 홈서버에 배포 환경을 꾸리고 비회원 세션과 모임 관리 API를 개발했습니다. 팀원이 구현한 장소 추천 과정에서 오래 걸리던 부분도 개선했습니다.",
+	"highlights": [
+		{"case": "moit-deploy", "text": "홈서버에서 실행 중인 버전을 **Git 커밋까지 추적**할 수 있게 배포 자동화"},
+		{"case": "moit-migration", "text": "**빈 DB에서 마이그레이션을 재현**해 스키마와 다른 부분을 병합 전에 확인"},
+		{"case": "moit-recommend", "text": "마지막 참여자의 입력 처리 시간 **4.31초 → 1.99초**로 단축해 투표 대기 시간 개선 (외부 API 모의 테스트 · 강남–홍대 반복 요청)"}
+	],
+	"links": [
+		{"label": "GitHub · 백엔드 코드", "url": "https://github.com/swyp-web16th-team2/backend"},
+		{"label": "GitHub · 인프라 설정", "url": "https://github.com/swyp-web16th-team2/infra"}
+	]
+}

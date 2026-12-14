@@ -1186,3 +1186,41 @@ img {
 		border-bottom: 0;
 	}
 }
+
+.hero-bottom p, .work-style p {
+	max-width: 38em;
+	word-break: keep-all;
+	text-wrap: pretty;
+}
+.work-style { margin-top: var(--space-12); break-inside: avoid; }
+.work-style p { margin-top: var(--space-4); line-height: 1.8; }
+@media screen and (min-width: 1100px) {
+	.project-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	.project-card + .project-card:not(:last-child) { padding-right: var(--space-8); }
+	.project-name { font-size: clamp(44px, 5vw, 68px); }
+}
+@media screen and (min-width: 700px) and (max-width: 1099px) {
+	.project-card:last-child { grid-column: 1 / -1; padding-left: 0; border-left: none; }
+}
+@media print {
+	.prose h3 { break-after: avoid; }
+	.prose p { orphans: 2; widows: 2; }
+	.prose h3:last-of-type + p { break-after: avoid; }
+}
+
+.case-header h2, .project-header h1 span, .project-card h3, .prose h3,
+.sentence, .hero-bottom p, .work-style p, .print-intro p {
+  text-wrap: balance;
+}
+.prose p, .project-highlights li, .case-header h2 {
+  line-break: strict;
+}
+.prose p {
+  text-wrap: pretty;
+}
+
+.project-name[data-project="purple"] {
+	font-size: clamp(32px, 3.35vw, 48px);
+	line-height: 1.12;
+	text-wrap: balance;
+}

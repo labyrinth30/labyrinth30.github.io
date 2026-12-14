@@ -1,0 +1,17 @@
+sequenceDiagram
+  participant E as EventBridge
+  participant L as Lambda
+  participant K as Kubernetes
+  E->>L: ECR 이미지 게시 이벤트
+  Note over L,K: digest로 Job 이름과 실행 이미지 고정
+  L->>K: 같은 이름의 Job 조회
+  alt 처음 받은 이미지
+    L->>K: Flyway Job 생성
+    Note over K: 개발 DB에 적용
+  else 이미 생성된 Job
+    K-->>L: 기존 Job 반환
+  end
+  loop 완료 또는 실패까지
+    L->>K: 실행 상태 조회
+    K-->>L: Job 상태
+  end

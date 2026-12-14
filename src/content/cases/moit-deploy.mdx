@@ -1,0 +1,27 @@
+---
+project: moit
+order: 1
+title: "회사에서 쓰던 배포 방식을 홈서버에 적용해 보기"
+summary: "코드를 병합하면 어떤 과정을 거쳐 서버가 새 버전으로 바뀔까요? 홈서버에 k3s를 설치하고 GitHub Actions와 Argo CD를 연결했습니다."
+role: "홈서버 클러스터 구성과 백엔드 이미지 빌드·배포 자동화"
+decision: "Docker 이미지에 커밋 SHA를 붙이고, 배포할 이미지 태그는 인프라 저장소에 기록했습니다."
+tradeoff: "두 저장소를 함께 관리해야 하지만, 서비스 코드와 실제 배포 대상으로 선택한 버전을 구분해 볼 수 있습니다."
+diagram: moit-deploy
+diagramCaption: "GitHub Actions가 이미지와 배포 설정을 갱신하면 Argo CD가 홈서버에 변경 사항을 반영합니다."
+sources:
+  - label: "PR #7 · 이미지 게시 후 인프라 저장소 갱신"
+    url: "https://github.com/swyp-web16th-team2/backend/pull/7"
+---
+
+### 어떤 부분을 따라 해 봤나
+
+재직 중인 회사에서 접한 배포 과정 중 특히 궁금했던 건 Git에 남긴 설정과 서버에서 실행 중인 버전이 어떻게 맞춰지는지였습니다.<br />
+집에 있는 서버 한 대에서도 이 흐름을 경험할 수 있도록 가벼운 Kubernetes 배포판인 k3s를 선택했습니다.
+
+### 실행 중인 코드 찾기
+
+GitHub Actions에서 코드 검사와 테스트를 거치고 main에 병합된 커밋으로 Docker 이미지를 만들어 GitHub Container Registry에 올립니다.<br />
+같은 `latest` 태그를 덮어쓰면 서버에 어떤 코드가 올라갔는지 알기 어렵습니다.<br />
+그래서 커밋 SHA를 태그로 쓰고, 인프라 저장소에 있는 Deployment의 이미지도 같은 태그로 갱신했습니다.
+
+이제 문제가 생기면 실행 중인 이미지 태그로 백엔드 커밋을 찾고, 인프라 저장소의 변경 이력에서 직전에 어떤 버전을 배포했는지도 확인할 수 있습니다.

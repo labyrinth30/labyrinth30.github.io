@@ -1,0 +1,15 @@
+flowchart TB
+  S["한 주문에서 두 차례 부분환불 성공"]
+  subgraph Old["기존 · 결제와 환불 1:1"]
+    direction TB
+    A["첫 환불 저장"] --> B["두 번째 환불 저장 시<br/>결제 키 중복"]
+    B --> C["내부 기록 1건"]
+  end
+  subgraph New["개선 · 결제와 환불 1:N"]
+    direction TB
+    D["첫 환불 저장"] --> E["같은 결제에<br/>두 번째 환불 추가"]
+    E --> F["두 건의 환불액 합산"]
+  end
+  S --> Old & New
+  style New fill:#eef7f2,stroke:#79a78e
+  style C fill:#fff2e8,stroke:#b77b57

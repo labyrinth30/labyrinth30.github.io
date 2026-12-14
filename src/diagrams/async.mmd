@@ -1,12 +1,23 @@
-flowchart TB
-  U[사용자] --> A[권한·URL 검증]
-  A --> Q[Cloud Tasks 등록]
-  Q --> R[202 접수 응답]
-  Q -->|OIDC 인증| W[내부 워커]
-  W --> X[팀의 추출·지오코딩]
-  X --> S[성공한 장소·핀 커밋]
-  S --> F{재시도할 실패?}
-  F -->|없음| D[204 처리 종료]
-  F -->|남음| E[503 재시도 요청]
-  E -.->|재배달| W
-  S --- I[활성 행 유니크 제약]
+sequenceDiagram
+  participant U as 사용자
+  participant API as 접수 API
+  participant Q as Cloud Tasks
+  participant W as 워커
+  participant DB as PostgreSQL
+  U->>API: 장소 링크 제출
+  API->>API: 멤버십과 URL 검증
+  API->>Q: 작업 등록
+  API-->>U: 202 Accepted
+  Q->>W: 작업 전달 · OIDC 인증
+  W->>W: 장소 추출과 지오코딩
+  rect rgb(235, 244, 240)
+    Note over W,DB: 성공한 장소부터 저장
+    W->>DB: 장소 upsert · 출처와 핀 INSERT
+    Note over W,DB: 활성 행 유니크 제약으로 중복 방지
+    DB-->>W: 커밋 완료
+  end
+  alt 일시적 실패가 남음
+    W-->>Q: 503 · 작업 재전달
+  else 재시도할 실패 없음
+    W-->>Q: 204 · 작업 종료
+  end

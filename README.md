@@ -1,6 +1,6 @@
 # 이윤하 · 백엔드 포트폴리오
 
-Astro와 MDX로 만든 정적 포트폴리오입니다. 홈에서 GGUK·Purple 상세로 이동하며 모든 사례의 본문을 웹과 인쇄 화면이 공유합니다.
+Astro와 MDX로 만든 정적 포트폴리오입니다. 홈에서 Purple·MOIT·GGUK 상세로 이동하며 모든 사례의 본문을 웹과 인쇄 화면이 공유합니다.
 
 ## 개발
 
@@ -28,7 +28,7 @@ npm run preview
 
 ## 페이지
 
-두 가지 버전을 생성합니다. `/`는 Purple을, `/portfolio/`는 GGUK를 프로젝트 01로 보여 줍니다. 버전마다 홈, `projects/gguk/`, `projects/purple/`, `print/`, `downloads/younha-portfolio.pdf`가 있고 `/404.html`은 공통입니다. 버전별 순서와 경로 접두사는 `src/lib/editions.ts`에서 정합니다. 인쇄 화면은 별도 콘텐츠 복사 없이 같은 MDX를 렌더링합니다.
+두 가지 버전을 생성합니다. `/`는 Purple을, `/portfolio/`는 GGUK를 프로젝트 01로 보여 줍니다. 버전마다 홈, `projects/gguk/`, `projects/purple/`, `projects/moit/`, `print/`, `downloads/younha-portfolio.pdf`가 있고 `/404.html`은 공통입니다. 버전별 순서와 경로 접두사는 `src/lib/editions.ts`에서 정합니다. 인쇄 화면은 별도 콘텐츠 복사 없이 같은 MDX를 렌더링합니다.
 
 ## PDF와 재현 가능한 검증
 

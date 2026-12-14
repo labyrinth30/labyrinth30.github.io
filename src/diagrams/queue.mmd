@@ -1,14 +1,14 @@
 flowchart TB
-  subgraph B[변경 전 설정]
-    BQ[동시 dispatch 5] --> BR[Cloud Run 동시 요청 1]
-    BU[사용자 API] --> BR
-    BR --> BE[처리 자리 경합]
+  A["Cloud Run · 동시 요청 1건"]
+  subgraph Old["변경 전 · 동시 전송 5건"]
+    direction TB
+    O["큐가 최대 5건 전송"] --> B["사용자 요청과 경합"]
+    B --> C["7일간 429 응답<br/>5,892건 중 14건"]
   end
-  subgraph A[변경 후 설정]
-    AQ[동시 dispatch 1] --> AR[Cloud Run 동시 요청 1]
-    AU[사용자 API] --> AR
-    AW[나머지 작업은 큐 대기] --- AQ
+  subgraph New["변경 후 · 동시 전송 1건"]
+    direction TB
+    N["큐가 한 건씩 전송"] --> D["나머지는 큐에서 대기"]
+    D --> E["7일간 429 응답<br/>1,643건 중 0건"]
   end
-  B --> A
-  A --> M["7일 운영 429 관측: 14/5,892 → 0/1,643"]
-  M --> L["요청량·배포 조건 차이로 인과 효과와 구분"]
+  A --> Old & New
+  style New fill:#eef7f2,stroke:#79a78e

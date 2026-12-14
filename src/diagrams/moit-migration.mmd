@@ -1,0 +1,12 @@
+flowchart TB
+  subgraph CI["PR · 변경 이력과 스키마 검사"]
+    direction LR
+    A["기존 SQL<br/>변경 검사"] --> B["빈 DB에<br/>전체 이력 적용"] --> C["Prisma 스키마와<br/>비교"]
+  end
+  CI -->|검사 통과 후 병합| D{"DB 변경?"}
+  CI -.->|변경 이력 훼손 · 스키마 불일치| X["검사 실패"]
+  D -->|있음| E["승인 후 운영 DB에 적용"]
+  D -->|없음| F["배포 이미지 태그 갱신"]
+  E --> F
+  style X fill:#fff2e8,stroke:#b77b57
+  style F fill:#e4f2e9,stroke:#527969

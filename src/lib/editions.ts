@@ -4,8 +4,8 @@ import { pathTo } from './paths';
 export type Edition = { readonly prefix: string; readonly order: readonly string[] };
 
 export const editions = {
-  main: { prefix: '', order: ['purple', 'gguk'] },
-  gguk: { prefix: 'portfolio/', order: ['gguk', 'purple'] },
+  main: { prefix: '', order: ['purple', 'moit', 'gguk'] },
+  gguk: { prefix: 'portfolio/', order: ['gguk', 'purple', 'moit'] },
 } as const satisfies Record<string, Edition>;
 
 export type EditionProject = { readonly entry: CollectionEntry<'projects'>; readonly number: string };

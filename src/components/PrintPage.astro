@@ -1,20 +1,103 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ProjectHeader from './ProjectHeader.astro';
-import CaseStudy from './CaseStudy.astro';
-import ProjectHighlights from './ProjectHighlights.astro';
+import WorkStyle from './WorkStyle.astro';
 import Activities from './Activities.astro';
+import Sentences from './Sentences.astro';
+import { printCases, printGroups } from '../data/printCases';
 import { getProjectCases } from '../lib/cases';
-import { editionPath, getEditionProjects, type Edition } from '../lib/editions';
+import { getEditionProjects, type Edition } from '../lib/editions';
+import { pathTo } from '../lib/paths';
 type Props = { readonly edition: Edition };
 const { edition } = Astro.props;
 const projects = await getEditionProjects(edition);
-const content = await Promise.all(projects.map(async ({entry, number}) => ({entry, number, cases: await getProjectCases(entry.id)})));
-const home = new URL(editionPath(edition), Astro.site).href;
+const content = await Promise.all(projects.map(async ({entry, number}) => {
+  const cases = await getProjectCases(entry.id);
+  const layout = printGroups[entry.id];
+  if (!layout) throw new Error("Missing print layout " + entry.id);
+  const groups = layout.map(group => group.map(id => {
+    const item = cases.find(c => c.id === id);
+    if (!item || !printCases[id]) throw new Error('Missing print case ' + id);
+    return { id, ...item.data, ...printCases[id] };
+  }));
+  return { project: entry.data, number, groups };
+}));
 ---
 <BaseLayout title="포트폴리오 인쇄본" print edition={edition}>
-<div class="print-content shell"><header class="print-intro"><span class="eyebrow">BACKEND DEVELOPER · PORTFOLIO</span><h1>이윤하</h1><p>NestJS로 결제와 비동기 작업을 다뤄온 백엔드 개발자</p><p>younha0088@gmail.com · github.com/labyrinth30</p><p><a href={home}>{home}</a></p></header>
-{content.map(({entry, number, cases})=><section class="print-project"><ProjectHeader project={entry} number={number}/><ProjectHighlights project={entry} cases={cases}/>{cases.map(item=><CaseStudy entry={item} print/>)}</section>)}
-<Activities />
-</div>
+  <div class="print-content shell">
+    <header class="print-intro">
+      <span class="eyebrow">BACKEND DEVELOPER · PORTFOLIO</span>
+      <h1>이윤하</h1>
+      <p>작은 의문도 끝까지 파고듭니다.</p>
+      <p>안녕하세요, AI Native 개발자 이윤하입니다.<br />
+        평소 사용하던 기술이 왜 필요한지, 어떻게 활용하면 좋을지 고민하는 것을 좋아합니다.<br />
+        궁금한 것이 생기면 직접 시도해 보고, 그 과정에서 배운 것을 다시 개발에 녹여냅니다.</p>
+      <p>younha0088@gmail.com · github.com/labyrinth30</p>
+    </header>
+    {content.map(({project, number}) => (
+      <section class="print-project">
+        <h1><a href={'#project-' + number}>{project.name}</a><small>{project.period}</small></h1>
+        <p>{project.description}</p>
+        <p>{project.role} · {project.focus}</p>
+        <div class="references">{project.links.map(link => <a href={link.url}>{link.label} ↗</a>)}</div>
+      </section>
+    ))}
+    <WorkStyle />
+    {content.map(({project, number, groups}) => groups.map((group, i) => (
+      <section id={i === 0 ? "project-" + number : undefined} class:list={['sheet', {paired: group.length === 2}]}>
+        <header><strong>{number}　{project.name}</strong><span>{project.category}</span></header>
+        {i === 0 && <p class="stack">{project.stack.join(' · ')}</p>}
+        {group.map(item => (
+          <article class="case-study" id={item.id}>
+            <h2>{item.title}</h2>
+            <p><Sentences text={item.context}/></p>
+            <img src={pathTo('diagrams/' + item.diagram + '.svg')} alt={item.diagramCaption}/>
+            {item.id === 'purple-search' && <p class="caption">MySQL 8.0.42 · 전체 기간 · 주문 약 11.6만 건</p>}
+            {group.length === 1 && <p class="choice"><Sentences text={item.decision}/></p>}
+            <p class="result"><Sentences text={item.result}/></p>
+            {item.sources.length > 0 && <div class="references">{item.sources.map(s => <a href={s.url}>{s.label} ↗</a>)}</div>}
+          </article>
+        ))}
+      </section>
+    )))}
+    <Activities />
+  </div>
 </BaseLayout>
+
+<style>
+  .print-intro p + p { margin-top: 3mm; }
+  .print-project { padding: 5mm 0; border-bottom: 1px solid var(--line); }
+  .print-project h1, .sheet header { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; }
+  .print-project h1 { font-size: 18pt; margin-bottom: 1mm; }
+  .print-project small, .sheet header span, .stack, .references, .caption { font-size: 9pt; color: var(--muted); font-weight:400; }
+  .print-project h1 a { text-decoration:none; }
+  .references { display:flex; flex-wrap:wrap; gap:1mm 4mm; }
+  .references a { text-decoration:underline; }
+  .sheet { break-before:page; padding-block: 5mm; }
+  .sheet header { border-bottom: 1px solid var(--ink); padding-bottom: 3mm; font-size: 14pt; }
+  .stack { margin-top: 3mm; }
+  .sheet .case-study { margin:0; padding: 7mm 0 0; border:0; font-size:11pt; line-height:1.7; }
+  .sheet h2 { font-size: 20pt; line-height:1.32; margin-bottom:4mm; text-wrap:balance; }
+  .sheet img { display:block; width:100%; height:116mm; object-fit:contain; margin:6mm auto 3mm; }
+  .caption { text-align:center; }
+  .choice, .result, .sheet .references { margin-top:5mm; }
+  .result { padding:4mm; background:#f0f5f2; border-left:2px solid #537568; }
+  .paired .case-study { font-size:10pt; line-height:1.55; }
+  @media print {
+    .paired .case-study { display:grid; grid-template-columns: 1fr 47%; column-gap:5mm; align-content:start; }
+    .paired h2, .paired .references { grid-column:1 / -1; }
+    .paired .case-study img { grid-area:2 / 2 / 4 / 3; height:86mm; margin:0; }
+    .paired .case-study p { align-self:center; }
+  }
+  .paired h2 { font-size:16pt; margin-bottom:2mm; }
+  .paired img { height:60mm; margin:3mm auto; }
+  .paired .result, .paired .references { margin-top:2mm; }
+  .paired .result { padding:2mm 3mm; }
+  @media print {
+    .sheet { padding:0; }
+    .print-project + .print-project { break-before:auto; }
+    .print-content :global(.work-style) { margin-top:6mm; }
+    .print-content :global(.work-style h2) { font-size:15pt; }
+    .print-content :global(.work-style p) { margin-top:2mm; max-width:none; }
+    .print-content :global(.work-style .section-heading) { margin-bottom:2mm; }
+  }
+</style>

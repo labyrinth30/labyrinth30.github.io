@@ -1,0 +1,16 @@
+flowchart TB
+  subgraph Trigger["GitHub · 백엔드 저장소"]
+    direction LR
+    PR["Pull request"] --> CHECK["코드 검사와 테스트"]
+    CHECK -->|통과 후 병합| MAIN["main"]
+  end
+  subgraph Build["GitHub Actions · 커밋 SHA로 버전 고정"]
+    direction LR
+    IMAGE["GHCR에 게시"] --> TAG["인프라 저장소의<br/>이미지 태그 갱신"]
+  end
+  subgraph Deploy["홈서버 · k3s"]
+    direction LR
+    ARGO["Argo CD 동기화"] --> RUN["새 버전 실행"]
+  end
+  Trigger --> Build --> Deploy
+  style Deploy fill:#eef7f2,stroke:#79a78e

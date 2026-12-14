@@ -5,7 +5,7 @@ const requiredText = z.string().min(1);
 const cases = defineCollection({
 	loader: glob({ pattern: "**/*.mdx", base: "./src/content/cases" }),
 	schema: z.object({
-		project: z.enum(["gguk", "purple"]),
+		project: z.enum(["gguk", "purple", "moit"]),
 		order: z.number().int().min(1),
 		title: requiredText,
 		summary: requiredText,
@@ -20,6 +20,8 @@ const cases = defineCollection({
 			"query",
 			"recovery",
 			"consent",
+			"refund", "dashboard", "flyway",
+			"moit-deploy", "moit-migration", "moit-recommend",
 		]),
 		diagramCaption: requiredText,
 		sources: z.array(

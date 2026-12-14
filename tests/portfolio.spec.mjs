@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const caseCounts = { gguk: 3, purple: 4 };
+const caseCounts = { gguk: 3, purple: 7, moit: 3 };
 
 for (const [project, caseCount] of Object.entries(caseCounts)) {
   test(`project card opens ${project}`, async ({ page }) => {
@@ -64,11 +64,11 @@ test('unknown route returns 404 and a working home link', async ({ page }) => {
   const response = await page.goto('missing-verification-route/');
   expect(response.status()).toBe(404);
   await page.locator('main a[href="/"]').click();
-  await expect(page.locator('.project-card')).toHaveCount(2);
+  await expect(page.locator('.project-card')).toHaveCount(3);
 });
 
 for (const width of [320, 390, 1440]) {
-  for (const route of ['./', 'projects/gguk/', 'projects/purple/']) {
+  for (const route of ['./', 'projects/gguk/', 'projects/purple/', 'projects/moit/']) {
     test(`${route} has no viewport overflow at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 1000 });
       await page.goto(route);
@@ -84,32 +84,26 @@ test('desktop TOC numbers remain on one line', async ({ page }) => {
   for (const label of labels) expect(label.height).toBeLessThanOrEqual(label.lineHeight + 1);
 });
 
-test('print cover links to the public portfolio', async ({ page }) => {
-  await page.goto('print/');
-  const link = page.locator('.print-intro a[href="https://labyrinth30.github.io/"]');
-  await expect(link).toBeVisible();
-  await expect(link).toHaveText('https://labyrinth30.github.io/');
-});
 
-test('GGUK links to its Google Play listing', async ({ page }) => {
+test('GGUK and Purple Academy link to their public pages', async ({ page }) => {
   await page.goto('projects/gguk/');
   const link = page.locator('.project-links a[href="https://play.google.com/store/apps/details?id=com.mino.gguk"]');
   await expect(link).toBeVisible();
   await expect(link).toContainText('Google Play');
   await page.goto('projects/purple/');
-  await expect(page.locator('.project-links')).toHaveCount(0);
+  await expect(page.locator('.project-links a')).toHaveAttribute('href', 'https://www.purpleacademy.co.kr/');
 });
 
 const editionCases = [
-  { home: './', prefix: '/', order: ['purple', 'gguk'], names: ['Purple', 'GGUK'] },
-  { home: 'portfolio/', prefix: '/portfolio/', order: ['gguk', 'purple'], names: ['GGUK', 'Purple'] },
+  { home: './', prefix: '/', order: ['purple', 'moit', 'gguk'], names: ['Purple Academy', 'MOIT', 'GGUK'] },
+  { home: 'portfolio/', prefix: '/portfolio/', order: ['gguk', 'purple', 'moit'], names: ['GGUK', 'Purple Academy', 'MOIT'] },
 ];
 
 for (const edition of editionCases) {
   test(`${edition.prefix} lists ${edition.names[0]} as project 01`, async ({ page }) => {
     await page.goto(edition.home);
     const cards = page.locator('.project-card');
-    await expect(cards).toHaveCount(2);
+    await expect(cards).toHaveCount(3);
     for (const [index, id] of edition.order.entries()) {
       await expect(cards.nth(index)).toHaveAttribute('href', `${edition.prefix}projects/${id}/`);
       await expect(cards.nth(index).locator('.card-label .mono')).toHaveText(`/0${index + 1}`);
@@ -131,8 +125,7 @@ for (const edition of editionCases) {
   test(`${edition.prefix} print view and PDF follow the edition order`, async ({ page, request }) => {
     await page.goto(`${edition.home}print/`);
     await expect(page.locator('.print-project h1')).toHaveText(edition.names.map(name => new RegExp(`^${name}`)));
-    const home = new URL(edition.prefix, 'https://labyrinth30.github.io').href;
-    await expect(page.locator('.print-intro a')).toHaveAttribute('href', home);
+    await expect(page.locator(".print-intro a")).toHaveCount(0);
     const response = await request.get(`${edition.home}downloads/younha-portfolio.pdf`);
     expect(response.status()).toBe(200);
     expect((await response.body()).subarray(0, 5).toString()).toBe('%PDF-');
@@ -170,7 +163,7 @@ test('multi-sentence descriptions break into one line per sentence', async ({ pa
 });
 
 test('project highlights summarize each case and link to it', async ({ page }) => {
-  for (const [project, count] of Object.entries({ gguk: 3, purple: 4 })) {
+  for (const [project, count] of Object.entries({ gguk: 3, purple: 7, moit: 3 })) {
     await page.goto(`projects/${project}/`);
     const links = page.locator('.project-highlights li a');
     await expect(links).toHaveCount(count);
@@ -179,5 +172,13 @@ test('project highlights summarize each case and link to it', async ({ page }) =
     await links.first().click();
     await expect(page).toHaveURL(new RegExp(`${href}$`));
     await expect(page.locator(href)).toBeInViewport();
+  }
+});
+
+test('the homepage and PDF share the introduction and AI verification example', async ({ page }) => {
+  for (const route of ['./', 'print/']) {
+    await page.goto(route);
+    await expect(page.getByText('평소 사용하던 기술이 왜 필요한지', { exact: false })).toBeVisible();
+    await expect(page.locator('.work-style')).toContainText('결제사 기록과 맞는지');
   }
 });

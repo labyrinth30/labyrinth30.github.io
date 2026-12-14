@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import { editionPath, editions, type Edition } from '../lib/editions';
 type Props = { readonly title: string; readonly description?: string; readonly print?: boolean; readonly edition?: Edition };
-const {title, description='결제와 비동기 작업을 다뤄온 백엔드 개발자 이윤하의 프로젝트와 설계 기록입니다.', print=false, edition=editions.main} = Astro.props;
+const {title, description='이윤하의 백엔드 포트폴리오입니다. 결제와 환불, 조회 성능 개선, 홈서버 배포 자동화 경험을 담았습니다.', print=false, edition=editions.main} = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 <!doctype html>
